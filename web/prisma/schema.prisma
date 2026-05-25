@@ -1,0 +1,249 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  PREMIUM
+  ADMIN
+}
+
+enum DegreeType {
+  UG
+  PG
+  PHD
+  DIPLOMA
+  CERTIFICATE
+}
+
+enum ApplicationStatus {
+  PENDING_REVIEW
+  ACTION_REQUIRED
+  ACCEPTED
+  REJECTED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  role          Role      @default(USER)
+  isBanned      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts           Account[]
+  sessions           Session[]
+  reviews            Review[]
+  savedColleges      SavedCollege[]
+  comparisonHistory  ComparisonHistory[]
+  recentSearches     RecentSearch[]
+  applications       Application[]
+
+  @@map("users")
+}
+
+model Account {
+// ... (rest of the file)
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model College {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  description     String?  @db.Text
+  city            String
+  state           String
+  country         String   @default("India")
+  rating          Float    @default(0)
+  fees            Int      @default(0)
+  nirfRank        Int?
+  image           String?
+  establishedYear Int?
+  placementRate   Float?
+  avgPackage      Float?   // Stored in LPA, e.g., 25.5
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  courses         Course[]
+  reviews         Review[]
+  savedBy         SavedCollege[]
+  scholarships    Scholarship[]
+  applications    Application[]
+  leads           Lead[]
+
+  @@index([city])
+  @@index([state])
+  @@index([rating])
+  @@map("colleges")
+}
+
+model Course {
+  id          String     @id @default(cuid())
+  collegeId   String
+  name        String
+  duration    String     // e.g., "4 Years"
+  fees        Int        // Annual fees in INR
+  degreeType  DegreeType
+
+  college     College    @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
+  @@map("courses")
+}
+
+model Review {
+  id          String       @id @default(cuid())
+  userId      String
+  collegeId   String
+  rating      Int
+  comment     String?      @db.Text
+  status      ReviewStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([collegeId])
+  @@map("reviews")
+}
+
+model SavedCollege {
+  id          String   @id @default(cuid())
+  userId      String
+  collegeId   String
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, collegeId])
+  @@index([userId])
+  @@map("saved_colleges")
+}
+
+model ComparisonHistory {
+  id          String   @id @default(cuid())
+  userId      String
+  collegeIds  String[] // Array of college IDs
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("comparison_history")
+}
+
+model RecentSearch {
+  id          String   @id @default(cuid())
+  userId      String
+  query       String
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recent_searches")
+}
+
+model Scholarship {
+  id          String   @id @default(cuid())
+  collegeId   String?  // Can be null if it's a global scholarship
+  title       String
+  amount      String   // E.g., "₹1,00,000" or "Full Tuition"
+  eligibility String   @db.Text
+  deadline    DateTime?
+  createdAt   DateTime @default(now())
+
+  college     College? @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
+  @@map("scholarships")
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  userId      String
+  collegeId   String
+  courseName  String
+  status      ApplicationStatus @default(PENDING_REVIEW)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college     College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([collegeId])
+  @@map("applications")
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  userId        String?
+  collegeId     String
+  name          String
+  email         String
+  phone         String
+  intendedMajor String
+  message       String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  college       College  @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
+  @@map("leads")
+}
