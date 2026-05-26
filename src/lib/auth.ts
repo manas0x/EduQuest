@@ -67,6 +67,12 @@ export const authOptions: NextAuthOptions = {
         session.user.role = token.role as Role;
       }
       return session;
+    },
+    async redirect({ url, baseUrl }) {
+      // If NextAuth provides a role-aware callbackUrl use it, otherwise default
+      if (url.startsWith(baseUrl)) return url;
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      return baseUrl;
     }
   }
 };

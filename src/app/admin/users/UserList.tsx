@@ -13,7 +13,7 @@ interface User {
   createdAt: Date | string;
   _count: {
     reviews: number;
-    leads: number;
+    applications: number;
   };
 }
 
@@ -149,7 +149,7 @@ export default function UserList({ initialUsers }: { initialUsers: User[] }) {
                   <td className="py-4 px-6">
                     <div className="flex flex-col gap-1">
                       <span className="text-xs text-slate-600 font-medium">{user._count.reviews} Reviews</span>
-                      <span className="text-xs text-slate-600 font-medium">{user._count.leads} Leads</span>
+                      <span className="text-xs text-slate-600 font-medium">{user._count.applications} Applications</span>
                     </div>
                   </td>
                   <td className="py-4 px-6 text-right">

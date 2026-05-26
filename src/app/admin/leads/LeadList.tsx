@@ -38,7 +38,7 @@ export default function LeadList({ initialLeads }: { initialLeads: Lead[] }) {
       l.college.name,
       l.intendedMajor,
       l.message?.replace(/,/g, " ") || "",
-      new Date(l.createdAt).toLocaleDateString()
+      new Date(l.createdAt).toLocaleDateString('en-GB')
     ]);
 
     const csvContent = [
@@ -128,7 +128,7 @@ export default function LeadList({ initialLeads }: { initialLeads: Lead[] }) {
                     </p>
                   </td>
                   <td className="py-4 px-6 text-sm text-slate-500 font-medium">
-                    {new Date(lead.createdAt).toLocaleDateString()}
+                    {new Date(lead.createdAt).toLocaleDateString('en-GB')}
                   </td>
                   <td className="py-4 px-6 text-right">
                     <button className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">

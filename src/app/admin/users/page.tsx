@@ -12,7 +12,7 @@ export default async function AdminUsersPage() {
     orderBy: { createdAt: 'desc' },
     include: {
       _count: {
-        select: { reviews: true, leads: true }
+        select: { reviews: true, applications: true }
       }
     }
   });

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 import { GraduationCap, Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { signIn, getSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -31,7 +31,13 @@ export default function LoginPage() {
       if (res?.error) {
         setError('Invalid email or password.');
       } else {
-        router.push('/dashboard');
+        // Check role and redirect accordingly
+        const session = await getSession();
+        if (session?.user?.role === 'ADMIN') {
+          router.push('/admin');
+        } else {
+          router.push('/dashboard');
+        }
         router.refresh();
       }
     } catch (err) {

@@ -20,25 +20,12 @@ async function main() {
 
   console.log(`Created user: ${user.email}`);
 
-  // 1.1 Create Admin User
-  const adminPassword = await bcrypt.hash("admin123", 10);
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@eduquest.in" },
-    update: {},
-    create: {
-      email: "admin@eduquest.in",
-      name: "Super Admin",
-      password: adminPassword,
-      role: "ADMIN",
-    },
-  });
-
-  console.log(`Created admin: ${admin.email}`);
-  const iitDelhi = await prisma.college.upsert({
+  // 2. Create Colleges (Indian Context)
+  await prisma.college.upsert({
     where: { slug: "iit-delhi" },
     update: {},
     create: {
-      name: "IIT Delhi",
+      name: "Indian Institute of Technology Delhi",
       slug: "iit-delhi",
       city: "New Delhi",
       state: "Delhi",
@@ -57,7 +44,7 @@ async function main() {
     },
   });
 
-  const bitsPilani = await prisma.college.upsert({
+  await prisma.college.upsert({
     where: { slug: "bits-pilani" },
     update: {},
     create: {
